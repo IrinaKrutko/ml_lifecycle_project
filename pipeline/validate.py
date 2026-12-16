@@ -41,11 +41,10 @@ def main():
         validate("baseline", baseline_predict, False, cases, conn),
         validate("candidate", candidate_predict, True, cases, conn),
     ]
-
-    # пример: gate блокирует baseline, пропускает candidate
     print(json.dumps(results, indent=2))
-    # возвращаем ненулевой код, если хотя бы один не прошёл (для CI)
-    sys.exit(0 if all(r["passed"] for r in results) else 1)
+    # gate проверяет только кандидата (выбранную версию)
+    candidate_passed = results[1]["passed"]
+    sys.exit(0 if candidate_passed else 1)
 
 
 if __name__ == "__main__":
