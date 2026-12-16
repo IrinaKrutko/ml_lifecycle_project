@@ -4,3 +4,4 @@ shop.db
 .venv/
 __pycache__/
 mlruns/
+artifacts/published/
