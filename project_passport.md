@@ -10,7 +10,7 @@
 ## 2. Репозиторий и версии
 
 - Репозиторий: https://github.com/IrinaKrutko/ml_lifecycle_project
-- Commit: `34c3ee7` (базовая версия до исправлений), тег `v1.1.0-final` — на финальном коммите с исправлениями.
+- Commit: `6dcadf2`, тег `v1.1.0-final`.
 - Python 3.12; зависимости зафиксированы в `requirements.txt` (fastapi 0.115.6, uvicorn 0.34.0, pydantic 2.10.4, scikit-learn 1.6.0, joblib 1.4.2, pytest 8.3.4, httpx 0.28.1, mlflow 2.19.0).
 - Данные: `data/shop.sql` (создаёт `shop.db` командой `python pipeline/run_pipeline.py --step prepare`); обучающая выборка интентов `data/intent_train.csv` (60 строк), её SHA-256 — в `model_meta.json` и `artifacts/eval_report.json`.
 - Eval: `eval/eval_cases.jsonl` (12 кейсов, 7 категорий, поля `email`, `order_id`, `question`), рубрика `eval/rubric.md`, правила `eval/rules.md`. SHA-256 eval: `92333f53ebfc9a1ccdbd85698227977e47f51d66d234b27de6c444409c405f10`.
@@ -33,9 +33,9 @@
 ## 4. MLflow
 
 - Experiment: `course-support-agent`.
-- Baseline run ID: `281f0cb7d706498c8bc6d7dd8b0d15be` (accuracy 0.667).
-- Candidate run ID: `f3a2130a03f14d168810e618e53cf648` (accuracy 1.000).
-- Registry: зарегистрированная модель `course-support-intent`, версия 2, привязана к candidate run (`runs:/<candidate_run_id>/model`).
+- Baseline run ID: `f4c33acb754c4932bdaa5a6c392b608b` (accuracy 0.667).
+- Candidate run ID: `99e3bb5cf83c474a9a3116d93b7f7414` (accuracy 1.000).
+- Registry: зарегистрированная модель `course-support-intent`, версия 3, привязана к candidate run (`runs:/<candidate_run_id>/model`).
 - Артефакты run: `eval/eval_cases.jsonl`, `eval/rubric.md`, `eval/rules.md`, `model_code/candidate.py`, `trace/request_trace.json`, у кандидата — модель `model/`.
 - Trace/лог: `artifacts/request_trace.json` (request_id, хеш email, вопрос, prediction, версия модели, eval_sha, латентность).
 - Теги run: `git_commit`, `eval_sha`, `eval_version`, `model_version`, `vectorizer`, `classifier`, `sklearn_version`.

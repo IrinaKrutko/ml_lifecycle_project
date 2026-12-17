@@ -1,14 +1,14 @@
 {
-  "generated_at": "2026-12-17T08:12:34.032323+00:00",
+  "generated_at": "2026-12-17T08:22:24.865965+00:00",
   "accuracy": 1.0,
   "correct": 12,
   "total": 12,
   "failures": [],
   "eval_file": "eval/eval_cases.jsonl",
   "eval_sha": "92333f53ebfc9a1ccdbd85698227977e47f51d66d234b27de6c444409c405f10",
-  "git_commit": "34c3ee7f3cd296f72319a5520f2e2370ec30b60f",
+  "git_commit": "6dcadf2b921b9b4fd178e2acf37cedc51156e76f",
   "model_version": "candidate-v2-1c87514c",
-  "model_sha": "d43b3275c0981ac4c41d819cb32bcda5862ebbb1662dafdb38e55e707f1a20d1",
+  "model_sha": "48dfdc894f7ac9ebdae3c307ed33643422f7f8dfc0accad8e7627e8f35ff621f",
   "train_data_sha": "eaf759f5447301368029738af696f9f4f0a76b71c043f6181235e9ec043097a3",
   "sklearn_version": "1.6.0",
   "baseline": {
@@ -152,6 +152,6 @@
         "ok": true
       }
     ],
-    "avg_latency_ms": 0.192
+    "avg_latency_ms": 0.335
   }
 }

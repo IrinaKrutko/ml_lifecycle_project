@@ -106,9 +106,9 @@
     mlflow ui
 
 - Experiment: `course-support-agent`.
-- Baseline run ID: `281f0cb7d706498c8bc6d7dd8b0d15be` (accuracy 0.667).
-- Candidate run ID: `f3a2130a03f14d168810e618e53cf648` (accuracy 1.000).
-- Registry: зарегистрированная модель `course-support-intent`, версия 2, привязана к candidate run (`runs:/<run_id>/model`).
+- Baseline run ID: `f4c33acb754c4932bdaa5a6c392b608b` (accuracy 0.667).
+- Candidate run ID: `99e3bb5cf83c474a9a3116d93b7f7414` (accuracy 1.000).
+- Registry: зарегистрированная модель `course-support-intent`, версия 3, привязана к candidate run (`runs:/<run_id>/model`).
 - Артефакты run: `eval/eval_cases.jsonl`, `eval/rubric.md`, `eval/rules.md`, `model_code/*.py`, `trace/request_trace.json`; у candidate — также модель `model/`.
 - Теги run: `git_commit`, `eval_sha`, `eval_version`, `model_version`, `vectorizer`, `classifier`, `sklearn_version`.
 - После повторного запуска актуальные ID и версия пишутся в `artifacts/mlflow_info.json`.
