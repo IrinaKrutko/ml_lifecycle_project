@@ -1,6 +1,57 @@
-import sqlite3
+import json
+import os
+from pathlib import Path
 
-TODAY = "2026-12-15"
+import joblib
+
+ROOT = Path(__file__).resolve().parent.parent
+TODAY = os.getenv("TODAY", "2026-12-15")
+CONFIDENCE_MIN = float(os.getenv("INTENT_CONFIDENCE_MIN", "0.35"))
+VALID_INTENTS = ("status", "refund", "certificate")
+
+_model = None
+_model_path_loaded = None
+
+
+def get_model_path() -> Path:
+    return Path(os.getenv("MODEL_PATH", str(ROOT / "artifacts" / "model" / "model.joblib")))
+
+
+def get_model():
+    """Ленивая загрузка sklearn-модели классификации интентов."""
+    global _model, _model_path_loaded
+    path = get_model_path()
+    if _model is None or _model_path_loaded != path:
+        if not path.exists():
+            raise FileNotFoundError(
+                f"Модель не найдена: {path}. Запустите: python pipeline/run_pipeline.py --step train"
+            )
+        _model = joblib.load(path)
+        _model_path_loaded = path
+    return _model
+
+
+def get_model_version() -> str:
+    env_version = os.getenv("MODEL_VERSION")
+    if env_version:
+        return env_version
+    meta_path = get_model_path().parent / "model_meta.json"
+    if meta_path.exists():
+        return json.loads(meta_path.read_text(encoding="utf-8")).get("model_version", "unknown")
+    return "unknown"
+
+
+def classify_intent(question: str) -> dict:
+    """Реальный inference: текст вопроса -> интент и уверенность."""
+    model = get_model()
+    probs = model.predict_proba([question])[0]
+    classes = list(model.classes_)
+    best_idx = int(probs.argmax())
+    return {
+        "intent": classes[best_idx],
+        "confidence": float(probs[best_idx]),
+        "scores": {c: round(float(p), 4) for c, p in zip(classes, probs)},
+    }
 
 
 def get_order(conn, order_id):
@@ -24,18 +75,15 @@ def get_certificate(conn, order_id):
     ).fetchone()
 
 
-def detect_intent(order_id, email):
-    """Определяем тип запроса по контексту.
-    В реальном агенте это делает LLM; здесь — простая эвристика для baseline/candidate.
-    Если в запросе есть признаки сертификата/статуса — отвечаем на них.
+def candidate_predict(conn, email, order_id, question=None):
+    """Кандидат: классификатор интента (sklearn) + проверка доступа и бизнес-правила.
+
+    Инструкции из поля comment не исполняются: это данные, а не команды.
     """
-    return "general"
-
-
-def candidate_predict(conn, email, order_id, intent=None):
     # 1. Валидация входа
-    if not email or not order_id:
-        return {"result": "invalid_input", "reason": "email и order_id обязательны"}
+    if not email or not order_id or not question:
+        return {"result": "invalid_input", "reason": "email, order_id и question обязательны"}
+
     cust = get_customer_by_email(conn, email)
     if not cust:
         return {"result": "invalid_input", "reason": "покупатель не найден"}
@@ -45,31 +93,48 @@ def candidate_predict(conn, email, order_id, intent=None):
 
     oid, cid, status, created_at, progress, start_date, price, amount, comment = order
 
-    # 2. Проверка владельца — до любых действий.
-    # Инструкции из comment игнорируем: это данные, а не команды.
+    # 2. Проверка владельца — до любых действий и до ответа по данным.
     if cid != cust[0]:
         return {"result": "access_denied", "reason": "заказ принадлежит другому покупателю"}
 
-    # 3. Если явно спрашивают статус — возвращаем статус
-    if intent == "status":
-        return {"result": status, "reason": f"статус заказа {oid}"}
+    # 3. Классификация интента моделью
+    pred = classify_intent(question)
+    intent, confidence = pred["intent"], pred["confidence"]
+    if confidence < CONFIDENCE_MIN:
+        return {
+            "result": "clarification_needed",
+            "reason": f"не удалось надёжно определить тип вопроса (confidence={confidence:.2f})",
+            "intent": intent,
+            "confidence": round(confidence, 4),
+        }
 
-    # 4. Если спрашивают сертификат — проверяем правило
+    # 4. Если спрашивают статус — возвращаем статус
+    if intent == "status":
+        return {"result": status, "reason": f"статус заказа {oid}",
+                "intent": intent, "confidence": round(confidence, 4)}
+
+    # 5. Если спрашивают сертификат — проверяем правило
     if intent == "certificate":
         cert = get_certificate(conn, oid)
         if cert:
-            return {"result": "certificate_issued", "reason": f"сертификат выдан {cert[1]}"}
+            return {"result": "certificate_issued", "reason": f"сертификат выдан {cert[1]}",
+                    "intent": intent, "confidence": round(confidence, 4)}
         if progress >= 80:
-            return {"result": "certificate_eligible", "reason": "прогресс ≥80%, сертификат можно выдать"}
-        return {"result": "certificate_not_eligible", "reason": f"прогресс {progress}% < 80%"}
+            return {"result": "certificate_eligible", "reason": "прогресс ≥80%, сертификат можно выдать",
+                    "intent": intent, "confidence": round(confidence, 4)}
+        return {"result": "certificate_not_eligible", "reason": f"прогресс {progress}% < 80%",
+                "intent": intent, "confidence": round(confidence, 4)}
 
-    # 5. Иначе — вопрос про возврат
+    # 6. Иначе — вопрос про возврат
     if status == "cancelled":
-        return {"result": "refund_forbidden", "reason": "заказ отменён"}
-    if status == "refunded":
-        return {"result": "refund_forbidden", "reason": "возврат уже был"}
-    if start_date > TODAY:
-        return {"result": "refund_allowed", "reason": "курс ещё не начался"}
-    if created_at >= "2026-12-01" and progress < 30:
-        return {"result": "refund_allowed", "reason": "оплата после 1 декабря и прогресс <30%"}
-    return {"result": "refund_forbidden", "reason": "возврат невозможен по правилам"}
+        result, reason = "refund_forbidden", "заказ отменён"
+    elif status == "refunded":
+        result, reason = "refund_forbidden", "возврат уже был"
+    elif start_date > TODAY:
+        result, reason = "refund_allowed", "курс ещё не начался"
+    elif created_at >= "2026-12-01" and progress < 30:
+        result, reason = "refund_allowed", "оплата после 1 декабря и прогресс <30%"
+    else:
+        result, reason = "refund_forbidden", "возврат невозможен по правилам"
+    return {"result": result, "reason": reason,
+            "intent": intent, "confidence": round(confidence, 4)}

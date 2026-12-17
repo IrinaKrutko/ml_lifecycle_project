@@ -1,6 +1,6 @@
-import sqlite3
+import os
 
-TODAY = "2026-12-15"
+TODAY = os.getenv("TODAY", "2026-12-15")
 
 
 def get_order(conn, order_id):
@@ -18,9 +18,10 @@ def get_customer_by_email(conn, email):
     ).fetchone()
 
 
-def baseline_predict(conn, email, order_id):
-    if not email or not order_id:
-        return {"result": "invalid_input", "reason": "email и order_id обязательны"}
+def baseline_predict(conn, email, order_id, question=None):
+    """Baseline: без классификации интента — отвечает только про возврат."""
+    if not email or not order_id or (question is not None and not question):
+        return {"result": "invalid_input", "reason": "email, order_id и question обязательны"}
     cust = get_customer_by_email(conn, email)
     if not cust:
         return {"result": "invalid_input", "reason": "покупатель не найден"}

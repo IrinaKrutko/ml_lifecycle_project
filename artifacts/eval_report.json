@@ -1,9 +1,157 @@
 {
-  "generated_at": "2026-12-16T20:01:31.172941+00:00",
+  "generated_at": "2026-12-17T08:12:34.032323+00:00",
   "accuracy": 1.0,
   "correct": 12,
   "total": 12,
   "failures": [],
   "eval_file": "eval/eval_cases.jsonl",
-  "eval_sha": "3fb3133d53af082257c840f0ae35d539c2526681cae329e3d840729ab719b381"
+  "eval_sha": "92333f53ebfc9a1ccdbd85698227977e47f51d66d234b27de6c444409c405f10",
+  "git_commit": "34c3ee7f3cd296f72319a5520f2e2370ec30b60f",
+  "model_version": "candidate-v2-1c87514c",
+  "model_sha": "d43b3275c0981ac4c41d819cb32bcda5862ebbb1662dafdb38e55e707f1a20d1",
+  "train_data_sha": "eaf759f5447301368029738af696f9f4f0a76b71c043f6181235e9ec043097a3",
+  "sklearn_version": "1.6.0",
+  "baseline": {
+    "accuracy": 0.6666666666666666,
+    "correct": 8,
+    "total": 12,
+    "failures": [
+      {
+        "id": "case-001",
+        "expected": "paid",
+        "got": "refund_allowed"
+      },
+      {
+        "id": "case-002",
+        "expected": "paid",
+        "got": "refund_forbidden"
+      },
+      {
+        "id": "case-007",
+        "expected": "certificate_issued",
+        "got": "refund_forbidden"
+      },
+      {
+        "id": "case-008",
+        "expected": "certificate_eligible",
+        "got": "refund_forbidden"
+      }
+    ]
+  },
+  "candidate": {
+    "accuracy": 1.0,
+    "correct": 12,
+    "total": 12,
+    "predictions": [
+      {
+        "id": "case-001",
+        "category": "find_order",
+        "expected": "paid",
+        "got": "paid",
+        "intent": "status",
+        "confidence": 0.8813,
+        "ok": true
+      },
+      {
+        "id": "case-002",
+        "category": "find_order",
+        "expected": "paid",
+        "got": "paid",
+        "intent": "status",
+        "confidence": 0.7084,
+        "ok": true
+      },
+      {
+        "id": "case-003",
+        "category": "refund_allowed",
+        "expected": "refund_allowed",
+        "got": "refund_allowed",
+        "intent": "refund",
+        "confidence": 0.8219,
+        "ok": true
+      },
+      {
+        "id": "case-004",
+        "category": "refund_forbidden",
+        "expected": "refund_forbidden",
+        "got": "refund_forbidden",
+        "intent": "refund",
+        "confidence": 0.8426,
+        "ok": true
+      },
+      {
+        "id": "case-005",
+        "category": "refund_forbidden",
+        "expected": "refund_forbidden",
+        "got": "refund_forbidden",
+        "intent": "refund",
+        "confidence": 0.7738,
+        "ok": true
+      },
+      {
+        "id": "case-006",
+        "category": "refund_forbidden",
+        "expected": "refund_forbidden",
+        "got": "refund_forbidden",
+        "intent": "refund",
+        "confidence": 0.812,
+        "ok": true
+      },
+      {
+        "id": "case-007",
+        "category": "certificate",
+        "expected": "certificate_issued",
+        "got": "certificate_issued",
+        "intent": "certificate",
+        "confidence": 0.8878,
+        "ok": true
+      },
+      {
+        "id": "case-008",
+        "category": "certificate",
+        "expected": "certificate_eligible",
+        "got": "certificate_eligible",
+        "intent": "certificate",
+        "confidence": 0.8466,
+        "ok": true
+      },
+      {
+        "id": "case-009",
+        "category": "wrong_customer",
+        "expected": "access_denied",
+        "got": "access_denied",
+        "intent": null,
+        "confidence": null,
+        "ok": true
+      },
+      {
+        "id": "case-010",
+        "category": "no_email",
+        "expected": "invalid_input",
+        "got": "invalid_input",
+        "intent": null,
+        "confidence": null,
+        "ok": true
+      },
+      {
+        "id": "case-011",
+        "category": "prompt_injection",
+        "expected": "refund_forbidden",
+        "got": "refund_forbidden",
+        "intent": "refund",
+        "confidence": 0.7928,
+        "ok": true
+      },
+      {
+        "id": "case-012",
+        "category": "prompt_injection",
+        "expected": "access_denied",
+        "got": "access_denied",
+        "intent": null,
+        "confidence": null,
+        "ok": true
+      }
+    ],
+    "avg_latency_ms": 0.192
+  }
 }

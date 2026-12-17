@@ -1,0 +1,13 @@
+{
+  "experiment": "course-support-agent",
+  "baseline_run_id": "f4c33acb754c4932bdaa5a6c392b608b",
+  "baseline_accuracy": 0.6666666666666666,
+  "candidate_run_id": "99e3bb5cf83c474a9a3116d93b7f7414",
+  "candidate_accuracy": 1.0,
+  "registered_model_name": "course-support-intent",
+  "registry_version": 3,
+  "model_version": "candidate-v2-1c87514c",
+  "model_sha": "48dfdc894f7ac9ebdae3c307ed33643422f7f8dfc0accad8e7627e8f35ff621f",
+  "eval_sha": "92333f53ebfc9a1ccdbd85698227977e47f51d66d234b27de6c444409c405f10",
+  "git_commit": "34c3ee7f3cd296f72319a5520f2e2370ec30b60f"
+}

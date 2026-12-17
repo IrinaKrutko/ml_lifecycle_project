@@ -17,15 +17,18 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: |
-          pip install fastapi uvicorn pydantic pytest httpx
+        run: pip install -r requirements.txt
 
-      - name: Prepare database
+      - name: Prepare database and train model
         run: |
-          python -c "import sqlite3; sqlite3.connect('shop.db').executescript(open('data/shop.sql', encoding='utf-8').read())"
+          python pipeline/run_pipeline.py --step prepare
+          python pipeline/run_pipeline.py --step train
 
       - name: Run tests
         run: pytest -q
 
+      - name: Evaluate
+        run: python pipeline/run_pipeline.py --step evaluate
+
       - name: Quality gate
-        run: python pipeline/validate.py
+        run: python pipeline/run_pipeline.py --step validate

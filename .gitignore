@@ -5,3 +5,4 @@ shop.db
 __pycache__/
 mlruns/
 artifacts/published/
+artifacts/model/
